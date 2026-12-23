@@ -39,7 +39,6 @@ flowchart LR
 | `adf/` | Pipeline, datasets e conexões, no formato da integração Git do ADF |
 | `databricks/` | Definição do job (`databricks.yml`) e notebooks |
 | `data/` | CSV de exemplo, seu gerador e a conferência dos totais |
-| `video/` | Roteiro e código que gera o vídeo |
 
 ## Pré-requisitos
 
