@@ -44,13 +44,13 @@ flowchart LR
 
 ### 1. Criar os recursos no Azure
 
-No mesmo resource group e na mesma região crie :
+No mesmo resource group e na mesma região:
 
 1. Uma **Storage Account** com *hierarchical namespace* habilitado e um container chamado `landing`.
 2. Um **Data Factory**.
 3. Um **Access Connector for Azure Databricks**. Anote o *Resource ID* dele.
 
-### 2. Dar as permissões
+### 2. Dar as permissoes
 
 | Quem | Papel | Onde |
 |---|---|---|
