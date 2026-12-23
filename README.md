@@ -32,7 +32,7 @@ flowchart LR
 | Quarentena com motivo | Linha rejeitada continua visível para correção |
 | Identidade gerenciada | Nenhuma senha ou token no repositório |
 
-## O que há no repositório
+## O que há no repositorio
 
 | Pasta | Conteúdo |
 |---|---|
