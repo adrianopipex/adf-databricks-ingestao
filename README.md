@@ -44,7 +44,7 @@ flowchart LR
 
 ### 1. Criar os recursos no Azure
 
-No mesmo resource group e na mesma região, crie :
+No mesmo resource group e na mesma região crie :
 
 1. Uma **Storage Account** com *hierarchical namespace* habilitado e um container chamado `landing`.
 2. Um **Data Factory**.
