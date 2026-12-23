@@ -1,0 +1,33 @@
+{
+  "name": "ds_http_binario",
+  "properties": {
+    "type": "Binary",
+    "linkedServiceName": {
+      "referenceName": "ls_http_origem",
+      "type": "LinkedServiceReference",
+      "parameters": {
+        "url_base": {
+          "value": "@dataset().url_base",
+          "type": "Expression"
+        }
+      }
+    },
+    "parameters": {
+      "url_base": {
+        "type": "string"
+      },
+      "caminho": {
+        "type": "string"
+      }
+    },
+    "typeProperties": {
+      "location": {
+        "type": "HttpServerLocation",
+        "relativeUrl": {
+          "value": "@dataset().caminho",
+          "type": "Expression"
+        }
+      }
+    }
+  }
+}

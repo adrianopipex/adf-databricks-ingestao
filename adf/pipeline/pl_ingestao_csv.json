@@ -1,0 +1,141 @@
+{
+  "name": "pl_ingestao_csv",
+  "properties": {
+    "description": "Copia um CSV de qualquer endereço HTTP para o ADLS e aciona o job Bronze, Prata e Ouro no Databricks.",
+    "parameters": {
+      "url_base": {
+        "type": "string",
+        "defaultValue": "https://raw.githubusercontent.com/"
+      },
+      "caminho": {
+        "type": "string",
+        "defaultValue": "adrianopipex/adf-databricks-ingestao/main/data/vendas.csv"
+      },
+      "entidade": {
+        "type": "string",
+        "defaultValue": "vendas"
+      },
+      "conta_storage": {
+        "type": "string",
+        "defaultValue": "SUA_CONTA_STORAGE"
+      }
+    },
+    "variables": {
+      "arquivo": {
+        "type": "String"
+      }
+    },
+    "activities": [
+      {
+        "name": "Definir nome do arquivo",
+        "type": "SetVariable",
+        "dependsOn": [],
+        "typeProperties": {
+          "variableName": "arquivo",
+          "value": {
+            "value": "@concat(pipeline().parameters.entidade, '_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.csv')",
+            "type": "Expression"
+          }
+        }
+      },
+      {
+        "name": "Copiar CSV para landing",
+        "type": "Copy",
+        "dependsOn": [
+          {
+            "activity": "Definir nome do arquivo",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 2,
+          "retryIntervalInSeconds": 60
+        },
+        "inputs": [
+          {
+            "referenceName": "ds_http_binario",
+            "type": "DatasetReference",
+            "parameters": {
+              "url_base": {
+                "value": "@pipeline().parameters.url_base",
+                "type": "Expression"
+              },
+              "caminho": {
+                "value": "@pipeline().parameters.caminho",
+                "type": "Expression"
+              }
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ds_adls_binario",
+            "type": "DatasetReference",
+            "parameters": {
+              "pasta": {
+                "value": "@pipeline().parameters.entidade",
+                "type": "Expression"
+              },
+              "arquivo": {
+                "value": "@variables('arquivo')",
+                "type": "Expression"
+              }
+            }
+          }
+        ],
+        "typeProperties": {
+          "source": {
+            "type": "BinarySource",
+            "storeSettings": {
+              "type": "HttpReadSettings",
+              "requestMethod": "GET"
+            }
+          },
+          "sink": {
+            "type": "BinarySink",
+            "storeSettings": {
+              "type": "AzureBlobFSWriteSettings"
+            }
+          }
+        }
+      },
+      {
+        "name": "Executar job Databricks",
+        "type": "DatabricksJob",
+        "dependsOn": [
+          {
+            "activity": "Copiar CSV para landing",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.01:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 60
+        },
+        "linkedServiceName": {
+          "referenceName": "ls_databricks",
+          "type": "LinkedServiceReference"
+        },
+        "typeProperties": {
+          "jobId": "ID_DO_JOB",
+          "jobParameters": {
+            "entidade": {
+              "value": "@pipeline().parameters.entidade",
+              "type": "Expression"
+            },
+            "arquivo": {
+              "value": "@concat('abfss://landing@', pipeline().parameters.conta_storage, '.dfs.core.windows.net/', pipeline().parameters.entidade, '/', variables('arquivo'))",
+              "type": "Expression"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

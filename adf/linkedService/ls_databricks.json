@@ -1,0 +1,11 @@
+{
+  "name": "ls_databricks",
+  "properties": {
+    "type": "AzureDatabricks",
+    "typeProperties": {
+      "domain": "https://SEU_WORKSPACE.azuredatabricks.net",
+      "authentication": "MSI",
+      "workspaceResourceId": "/subscriptions/SUA_ASSINATURA/resourceGroups/SEU_RG/providers/Microsoft.Databricks/workspaces/SEU_WORKSPACE_NOME"
+    }
+  }
+}
