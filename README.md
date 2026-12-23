@@ -162,10 +162,6 @@ O teste cobre só o Databricks. A cópia feita pelo Data Factory precisa do pass
 - **Banco de dados, SFTP ou outro conector:** troque o dataset de origem da atividade de cópia. Se a origem for uma tabela, o destino passa a ser um dataset *DelimitedText* que grava CSV com cabeçalho.
 - **Prata e Ouro:** as regras são específicas de `vendas`. Cada entidade nova precisa das suas.
 
-## Gerar o vídeo
-
-Requer Windows e Python 3.11 com `pillow`, `numpy`, `opencv-python` e `pandas`. Os passos de gravação estão em [video/voz/LEIA-ME.md](video/voz/LEIA-ME.md).
-
 ## Referências
 
 - [Atividade Databricks Job no ADF](https://learn.microsoft.com/azure/data-factory/transform-data-databricks-job)
