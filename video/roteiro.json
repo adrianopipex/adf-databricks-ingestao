@@ -1,0 +1,11 @@
+[
+  {"id": "00", "titulo": "Introdução", "fala": "Oi, eu sou Adriano e trabalho com engenharia de dados. Hoje vou mostrar como pegar um CSV da internet e deixar em uma tabela do Databricks, pronta para consulta."},
+  {"id": "01", "titulo": "Abertura", "fala": "Quando cada CSV vem de um lugar, é fácil acabar com um pipeline para cada arquivo. Dá para usar um só, com Azure Data Factory e Databricks."},
+  {"id": "02", "titulo": "Arquitetura", "fala": "O Data Factory copia o arquivo da origem para o Data Lake e depois chama um job no Databricks. Lá, o dado passa pela Bronze, pela Prata e pela Ouro."},
+  {"id": "03", "titulo": "Parâmetros", "fala": "Para trocar de CSV, eu mudo três parâmetros: o endereço base, o caminho do arquivo e o nome da entidade. O pipeline continua o mesmo. Se a origem for um banco de dados, aí eu troco só a atividade de cópia."},
+  {"id": "04", "titulo": "Cópia", "fala": "A cópia é binária, então o arquivo chega ao lake igual ao da origem. Se der algum problema depois, eu reprocesso sem precisar pedir o arquivo de novo."},
+  {"id": "05", "titulo": "Bronze", "fala": "Na Bronze, o COPY INTO carrega tudo como texto e anota de qual arquivo veio cada linha. Se eu rodar o job de novo com o mesmo arquivo, ele não duplica a carga."},
+  {"id": "06", "titulo": "Prata", "fala": "Na Prata, eu confiro se a data é válida, se quantidade e valor são maiores que zero, e tiro as vendas repetidas. O arquivo de exemplo tem 512 linhas. Dessas, 482 passam e 18 vão para a quarentena, com o motivo anotado. As outras 12 eram repetidas."},
+  {"id": "07", "titulo": "Ouro", "fala": "Na Ouro, eu somo a receita por mês e canal. Dali, ela já pode ir para o Power BI ou ser consultada com SQL."},
+  {"id": "08", "titulo": "Fechamento", "fala": "O código, a arquitetura e o passo a passo estão no GitHub. Qual origem você ligaria primeiro nesse pipeline? Me conta nos comentários."}
+]

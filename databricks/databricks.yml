@@ -1,0 +1,46 @@
+bundle:
+  name: adf-databricks-ingestao
+
+variables:
+  catalogo:
+    description: Catálogo do Unity Catalog onde as tabelas serão criadas
+    default: main
+  schema:
+    description: Schema das tabelas
+    default: ingestao_adf
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://SEU_WORKSPACE.azuredatabricks.net
+
+# Sem cluster declarado: as tarefas de notebook rodam em compute serverless.
+resources:
+  jobs:
+    ingestao_csv:
+      name: ingestao_csv
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: schema
+          default: ${var.schema}
+        - name: entidade
+          default: vendas
+        - name: arquivo
+          default: ""
+      tasks:
+        - task_key: bronze
+          notebook_task:
+            notebook_path: ./src/01_bronze.py
+        - task_key: prata
+          depends_on:
+            - task_key: bronze
+          notebook_task:
+            notebook_path: ./src/02_prata.py
+        - task_key: ouro
+          depends_on:
+            - task_key: prata
+          notebook_task:
+            notebook_path: ./src/03_ouro.py

@@ -1,0 +1,9 @@
+{
+  "name": "ls_adls",
+  "properties": {
+    "type": "AzureBlobFS",
+    "typeProperties": {
+      "url": "https://SUA_CONTA_STORAGE.dfs.core.windows.net"
+    }
+  }
+}

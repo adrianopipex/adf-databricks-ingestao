@@ -1,0 +1,16 @@
+{
+  "name": "ls_http_origem",
+  "properties": {
+    "type": "HttpServer",
+    "parameters": {
+      "url_base": {
+        "type": "string"
+      }
+    },
+    "typeProperties": {
+      "url": "@{linkedService().url_base}",
+      "enableServerCertificateValidation": true,
+      "authenticationType": "Anonymous"
+    }
+  }
+}

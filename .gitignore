@@ -1,0 +1,10 @@
+__pycache__/
+.databricks/
+# Vídeos e gravações de voz ficam só na sua máquina
+video/*.mp4
+video/*.srt
+video/voz/*
+!video/voz/LEIA-ME.md
+video/camera/*
+!video/camera/LEIA-ME.md
+video/previa_imagem.png
