@@ -40,21 +40,11 @@ flowchart LR
 | `databricks/` | Definição do job (`databricks.yml`) e notebooks |
 | `data/` | CSV de exemplo, seu gerador e a conferência dos totais |
 
-## Pré-requisitos
-
-- Assinatura Azure com permissão para criar recursos e atribuir papéis (Owner, ou Contributor com User Access Administrator)
-- Workspace Azure Databricks com Unity Catalog e serverless habilitados
-- [Databricks CLI](https://learn.microsoft.com/azure/databricks/dev-tools/cli/install) autenticada no workspace
-
-O Databricks Free Edition não atende ao passo a passo completo: ele não é um workspace da sua assinatura Azure, e a conexão usada aqui depende disso. Para testar só as camadas, veja [Testar sem Azure](#testar-sem-azure).
-
-Os recursos geram custo. A última etapa mostra como remover tudo.
-
 ## Passo a passo
 
 ### 1. Criar os recursos no Azure
 
-No mesmo resource group e na mesma região, crie:
+No mesmo resource group e na mesma região, crie :
 
 1. Uma **Storage Account** com *hierarchical namespace* habilitado e um container chamado `landing`.
 2. Um **Data Factory**.
