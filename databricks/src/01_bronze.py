@@ -13,7 +13,7 @@ catalogo, schema, entidade, arquivo = (
 for valor in (catalogo, schema, entidade):
     if not re.fullmatch(r"\w+", valor):
         raise ValueError(f"Nome inválido: {valor!r}")
-if not re.fullmatch(r"abfss://[\w.@/-]+\.csv", arquivo):
+if not re.fullmatch(r"(abfss://|/Volumes/)[\w.@/-]+\.csv", arquivo):
     raise ValueError(f"Caminho de arquivo inválido: {arquivo!r}")
 
 tabela = f"{catalogo}.{schema}.bronze_{entidade}"

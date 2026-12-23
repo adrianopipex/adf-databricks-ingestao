@@ -47,7 +47,7 @@ flowchart LR
 - Workspace Azure Databricks com Unity Catalog e serverless habilitados
 - [Databricks CLI](https://learn.microsoft.com/azure/databricks/dev-tools/cli/install) autenticada no workspace
 
-O Databricks Free Edition não atende a este passo a passo: ele não é um workspace da sua assinatura Azure, e a conexão usada aqui depende disso.
+O Databricks Free Edition não atende ao passo a passo completo: ele não é um workspace da sua assinatura Azure, e a conexão usada aqui depende disso. Para testar só as camadas, veja [Testar sem Azure](#testar-sem-azure).
 
 Os recursos geram custo. A última etapa mostra como remover tudo.
 
@@ -146,6 +146,15 @@ Para consumir no Power BI, use **Obter dados > Azure Databricks** e escolha a ta
 ### 8. Remover os recursos
 
 Rode `databricks bundle destroy` na pasta `databricks`. Apague o schema `ingestao_adf` e a external location no Databricks e, por fim, o resource group no Azure, se ele só tiver os recursos deste projeto.
+
+## Testar sem Azure
+
+O notebook `databricks/src/10_teste_sem_azure.py` roda as três camadas no [Databricks Free Edition](https://www.databricks.com/learn/free-edition), sem Data Factory e sem Data Lake. Ele copia o CSV do repositório para um volume, executa a Bronze duas vezes com o mesmo arquivo e confere os totais da etapa 7.
+
+1. No Databricks, abra **Workspace**, clique em **Create > Git folder** e informe o endereço deste repositório.
+2. Abra `databricks/src/10_teste_sem_azure` e clique em **Run all**.
+
+O teste cobre só o Databricks. A cópia feita pelo Data Factory precisa do passo a passo completo.
 
 ## Usar com outras origens
 
