@@ -1,11 +1,20 @@
 # Databricks notebook source
 # Prata: tipos, regras de qualidade e uma linha por venda. Regras específicas de "vendas".
+import re
+
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
 for nome, padrao in {"catalogo": "main", "schema": "ingestao_adf"}.items():
     dbutils.widgets.text(nome, padrao)
-base = f"{dbutils.widgets.get('catalogo')}.{dbutils.widgets.get('schema')}"
+catalogo = dbutils.widgets.get("catalogo")
+schema = dbutils.widgets.get("schema")
+
+# Estes nomes são interpolados em SQL; a validação impede identificadores inesperados.
+for valor in (catalogo, schema):
+    if not re.fullmatch(r"\w+", valor):
+        raise ValueError(f"Nome inválido: {valor!r}")
+base = f"{catalogo}.{schema}"
 
 # COMMAND ----------
 
@@ -26,6 +35,7 @@ avaliada = (
 
 # COMMAND ----------
 
+# A quarentena preserva os registros inválidos para correção e auditoria.
 colunas = ["id_venda", "data_venda", "canal", "produto", "quantidade", "valor_unitario", "motivo"]
 (
     avaliada.where("motivo IS NOT NULL").select(colunas).distinct()
@@ -34,6 +44,7 @@ colunas = ["id_venda", "data_venda", "canal", "produto", "quantidade", "valor_un
 
 # COMMAND ----------
 
+# Se o mesmo ID aparecer em mais de uma carga, prevalece a ingestão mais recente.
 mais_recente = Window.partitionBy("id_venda").orderBy(F.col("_ingerido_em").desc())
 (
     avaliada.where("motivo IS NULL")
