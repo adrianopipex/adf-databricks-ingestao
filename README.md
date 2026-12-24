@@ -4,6 +4,17 @@ Um pipeline parametrizado do Azure Data Factory (ADF) copia um CSV de um endere�
 
 Os dados de exemplo são fictícios e vêm com erros propositais, para mostrar a quarentena funcionando.
 
+## Índice
+
+- [Arquitetura](#arquitetura)
+- [Pré-requisitos](#pré-requisitos)
+- [O que há no repositório](#o-que-há-no-repositório)
+- [Passo a passo](#passo-a-passo)
+- [Testar sem Azure](#testar-sem-azure)
+- [Usar com outras origens](#usar-com-outras-origens)
+- [Validação e solução de problemas](#validação-e-solução-de-problemas)
+- [Referências](#referências)
+
 ## Arquitetura
 
 ![Arquitetura: a origem HTTP é copiada pelo Data Factory para o ADLS Gen2, e um job do Databricks processa Bronze, Prata e Ouro](docs/arquitetura.png)
@@ -32,13 +43,32 @@ flowchart LR
 | Quarentena com motivo | Linha rejeitada continua visível para correção |
 | Identidade gerenciada | Nenhuma senha ou token no repositório |
 
-## O que há no repositorio
+## O que há no repositório
 
 | Pasta | Conteúdo |
 |---|---|
 | `adf/` | Pipeline, datasets e conexões, no formato da integração Git do ADF |
 | `databricks/` | Definição do job (`databricks.yml`) e notebooks |
 | `data/` | CSV de exemplo, seu gerador e a conferência dos totais |
+
+## Pré-requisitos
+
+Antes de começar, confirme que você possui:
+
+- Uma assinatura do Azure com permissão para criar recursos e atribuir papéis.
+- Um Azure Data Factory (V2), uma Storage Account com HNS (*hierarchical namespace*) habilitado e um workspace Azure Databricks.
+- Unity Catalog habilitado no workspace e permissão para criar credenciais, external locations e schemas.
+- Databricks CLI instalada e autenticada no workspace:
+
+  ```bash
+  databricks --version
+  databricks auth login --host https://SEU_WORKSPACE.azuredatabricks.net
+  ```
+
+- Permissão para atribuir papéis na Storage Account e no resource group/workspace usados no laboratório.
+- Uma conta Git do Azure Repos ou GitHub para a integração Git do Data Factory, quando essa integração for usada.
+
+Os recursos podem gerar custo, inclusive Data Factory, armazenamento, execução no Databricks e transferência de dados. Confira cotas, região disponível e políticas da organização antes da implantação. Consulte os papéis mínimos necessários no seu ambiente; as atribuições deste laboratório são ampliadas para facilitar a demonstração.
 
 ## Passo a passo
 
@@ -89,7 +119,7 @@ Troque os marcadores antes de conectar:
 | `SEU_WORKSPACE`, `SUA_ASSINATURA`, `SEU_RG`, `SEU_WORKSPACE_NOME` | `adf/linkedService/ls_databricks.json` |
 | `ID_DO_JOB` | `adf/pipeline/pl_ingestao_csv.json` |
 
-Os arquivos preenchidos contêm o ID da sua assinatura e o endereço do seu workspace. **Não os envie para um repositório público:** coloque uma cópia do projeto em um repositório privado e conecte o Data Factory a ele.
+Os arquivos de exemplo usam marcadores e não devem ser publicados com IDs reais, URLs internas ou credenciais. Quando preencher recursos com identificadores do ambiente, prefira o repositório privado da organização ou um mecanismo adequado de gerenciamento de configuração; nunca coloque tokens ou segredos nos arquivos JSON.
 
 No ADF Studio, em **Manage > Git configuration**, conecte o repositório privado e informe `/adf` como *root folder*. O CSV de exemplo continua vindo deste repositório público.
 
@@ -107,6 +137,19 @@ No pipeline `pl_ingestao_csv`, clique em **Debug** e confira os parâmetros:
 | `conta_storage` | nome da Storage Account |
 
 O endereço do CSV precisa ser público, porque a conexão HTTP do exemplo não usa autenticação.
+
+Os nomes de `entidade`, `catalogo` e `schema` são interpolados em identificadores SQL e devem ser simples e seguros. O código valida os três nomes contra um padrão de caracteres; evite espaços, acentos e caracteres especiais. A pasta de destino no landing é derivada de `entidade`.
+
+Parâmetros efetivos do job:
+
+| Parâmetro | Origem | Uso |
+|---|---|---|
+| `catalogo` | Padrão do job (`main`) | Catálogo das tabelas |
+| `schema` | Padrão do job (`ingestao_adf`) | Schema das tabelas |
+| `entidade` | Parâmetro `entidade` do pipeline | Nome da entidade/pasta/tabelas |
+| `arquivo` | Caminho `abfss://` construído pelo pipeline | Arquivo específico copiado para o landing |
+
+Se alterar `catalogo` ou `schema`, mantenha-os alinhados em `databricks.yml`, no script `00_preparar.sql` e no recurso criado no Databricks.
 
 ### 7. Conferir o resultado
 
@@ -150,6 +193,29 @@ O teste cobre só o Databricks. A cópia feita pelo Data Factory precisa do pass
 - **Outro CSV por HTTP:** mude `url_base`, `caminho` e `entidade`. A Bronze cria a tabela `bronze_<entidade>`.
 - **Banco de dados, SFTP ou outro conector:** troque o dataset de origem da atividade de cópia. Se a origem for uma tabela, o destino passa a ser um dataset *DelimitedText* que grava CSV com cabeçalho.
 - **Prata e Ouro:** as regras são específicas de `vendas`. Cada entidade nova precisa das suas.
+
+## Validação e solução de problemas
+
+Antes de publicar no Data Factory, valide os artefatos separadamente:
+
+```bash
+# Na pasta databricks/
+databricks bundle validate
+
+# Na raiz do projeto
+python data/conferir.py
+```
+
+Confira também:
+
+- **ADF não encontra o arquivo:** valide `url_base + caminho`, o acesso à origem HTTP e o nome da Storage Account.
+- **ADF não consegue escrever no landing:** confirme o papel `Storage Blob Data Contributor` da identidade gerenciada do Data Factory, o container `landing` e o endpoint DFS.
+- **ADF não inicia o job:** confirme o recurso Databricks no linked service, a identidade gerenciada, o workspace Resource ID e o `jobId`; revise permissões no workspace e no job.
+- **Databricks não lê o landing:** confirme a credencial `cred_adls`, o Resource ID do Access Connector, a external location `landing_adf`, o storage credential e o papel da identidade no Storage Account.
+- **Tabela não existe ou está no catálogo/schema errado:** confira `catalogo` e `schema` no job e execute `00_preparar.sql` no mesmo ambiente.
+- **Totais diferentes do esperado:** confirme que o arquivo de entrada é o CSV deste repositório, a primeira execução ainda não foi executada anteriormente e o COPY INTO não recebeu arquivos duplicados no mesmo landing.
+
+Os logs da execução do Data Factory e a saída de cada tarefa no Databricks são os pontos de partida para correlacionar falhas de cópia, ativação e transformação.
 
 ## Referências
 
