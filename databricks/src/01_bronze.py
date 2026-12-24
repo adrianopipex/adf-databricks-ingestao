@@ -1,7 +1,10 @@
 # Databricks notebook source
-# Bronze: carrega o CSV sem alterar valores. Serve para qualquer entidade.
+# Bronze: recebe o CSV e mantém os valores textuais originais.
+# Esta camada serve como área de aterrissagem lógica para entidades distintas;
+# a conversão de tipos e as regras de qualidade pertencem à Prata.
 import re
 
+# Widgets permitem executar o notebook tanto por um job quanto manualmente.
 for nome, padrao in {"catalogo": "main", "schema": "ingestao_adf", "entidade": "vendas", "arquivo": ""}.items():
     dbutils.widgets.text(nome, padrao)
 
@@ -20,9 +23,12 @@ tabela = f"{catalogo}.{schema}.bronze_{entidade}"
 
 # COMMAND ----------
 
+# Em uma primeira carga, a tabela precisa existir antes do COPY INTO.
+# Em cargas seguintes, IF NOT EXISTS evita recriar ou apagar a tabela.
 spark.sql(f"CREATE TABLE IF NOT EXISTS {tabela}")
 
 # O COPY INTO guarda quais arquivos já leu: repetir o job com o mesmo arquivo não duplica linhas.
+# Os metadados auxiliam auditoria e permitem que a Prata selecione a carga mais recente.
 resultado = spark.sql(f"""
     COPY INTO {tabela}
     FROM (

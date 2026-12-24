@@ -8,6 +8,7 @@ catalogo = spark.sql("SELECT current_catalog()").first()[0]
 schema = "ingestao_adf"
 base = f"{catalogo}.{schema}"
 
+# O volume substitui o Data Lake/landing neste teste local no Databricks.
 spark.sql(f"CREATE SCHEMA IF NOT EXISTS {base}")
 spark.sql(f"CREATE VOLUME IF NOT EXISTS {base}.landing")
 
@@ -17,6 +18,7 @@ origem = os.path.abspath(os.path.join(os.getcwd(), "..", "..", "data", "vendas.c
 pasta = f"/Volumes/{catalogo}/{schema}/landing/vendas"
 arquivo = f"{pasta}/vendas_teste.csv"
 
+# Git folder: o diretório atual normalmente é databricks/src; a origem sobe dois níveis até data/.
 os.makedirs(pasta, exist_ok=True)
 if not os.path.exists(arquivo):
     shutil.copyfile(origem, arquivo)
@@ -46,6 +48,7 @@ esperado = {
     "receita": "467215.20",
 }
 
+# Imprime cada comparação para facilitar a identificação da etapa divergente.
 for item, valor in esperado.items():
     print(f"{'OK  ' if obtido[item] == valor else 'ERRO'} {item}: {obtido[item]} (esperado {valor})")
 assert obtido == esperado, "Os totais não batem com o esperado"
