@@ -1,6 +1,7 @@
 bundle:
   name: adf-databricks-ingestao
 
+# Variáveis compartilhadas pelas tarefas; mantenha os mesmos nomes em todos os notebooks.
 variables:
   catalogo:
     description: Catálogo do Unity Catalog onde as tabelas serão criadas
@@ -21,6 +22,7 @@ resources:
   jobs:
     ingestao_csv:
       name: ingestao_csv
+      # O arquivo é informado pelo ADF; a Bronze também aceita /Volumes/... no teste local.
       parameters:
         - name: catalogo
           default: ${var.catalogo}
@@ -35,11 +37,13 @@ resources:
           notebook_task:
             notebook_path: ./src/01_bronze.py
         - task_key: prata
+          # Só inicia depois da carga da Bronze ser concluída.
           depends_on:
             - task_key: bronze
           notebook_task:
             notebook_path: ./src/02_prata.py
         - task_key: ouro
+          # Depende da Prata para gerar o agregado mensal por canal.
           depends_on:
             - task_key: prata
           notebook_task:
